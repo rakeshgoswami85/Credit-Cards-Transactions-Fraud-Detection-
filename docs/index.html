@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud as a P&amp;L problem · Card fraud decision platform · Rakesh Goswami</title>
+<meta name="description" content="An open reference platform for card authorization and fraud decisioning on the Mastercard network: synthetic data, LightGBM, an expected-value approve / step-up / decline policy, and fraud losses reported in basis points and dollars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--panel:light-dark(#ffffff,#24211e);--mute:light-dark(#5d5852,#a7a099);--rule:light-dark(#c9c4bc,#3a3632);--acc:light-dark(#c8371e,#ff6a4d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0;border-top:1px solid var(--rule)}
+p{max-width:68ch}
+.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:18px 0;font-size:15px}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--ink)}
+nav .gh{margin-left:auto;color:var(--ink);font-weight:500}
+header{padding:28px 0 40px}
+header h1{font-size:clamp(36px,6vw,64px);max-width:16ch}
+.lede{font-size:18px;color:var(--mute);margin:16px 0 0;max-width:62ch}
+.by{font-size:15px;margin-top:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);text-decoration:none;font-weight:500}
+.btn.p{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:8px}
+.kpi{background:var(--panel);border:1px solid var(--rule);padding:20px}
+.kpi .v{font-size:clamp(30px,4vw,40px);font-weight:700;line-height:1}
+.kpi .v small{font-size:.5em;font-weight:500;color:var(--mute)}
+.kpi .k{font-size:15px;margin-top:10px}
+.kpi .c{font-size:14px;color:var(--mute);margin-top:6px}
+figure{margin:24px 0 0;background:var(--panel);border:1px solid var(--rule);padding:16px}
+figure img{display:block;width:100%;height:auto;background:#fff}
+figure svg{display:block;width:100%;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.two figure{margin-top:0}
+.tw{overflow-x:auto;max-width:100%}
+.tw table{min-width:600px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--rule);font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{font-weight:700}
+tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
+.note{font-size:14px;color:var(--mute);margin-top:12px;max-width:80ch}
+.code{background:var(--panel);border:1px solid var(--rule);overflow-x:auto}
+.code pre{margin:0;padding:18px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.f{font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--rule);padding:16px 18px;overflow-x:auto;white-space:pre}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--rule);padding:20px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{margin:0;font-size:15px;color:var(--mute)}
+.steps{list-style:none;padding:0;margin:0;max-width:880px}
+.steps li{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:16px;padding:14px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.steps span{color:var(--mute)}
+.steps em{font-style:normal;font-size:13px;text-align:right;color:var(--mute)}
+.steps li.done em{color:var(--acc);font-weight:700}
+.b{fill:var(--panel);stroke:currentColor;stroke-width:1.4}
+.ba{fill:var(--panel);stroke:var(--acc);stroke-width:2.4}
+.bus{fill:var(--ink)}
+.band{fill:none;stroke:var(--rule);stroke-dasharray:5 5}
+.t{font:700 13px "Schibsted Grotesk",sans-serif;fill:currentColor}
+.s{font:400 11.5px "Schibsted Grotesk",sans-serif;fill:var(--mute)}
+.l{font:500 11px "Schibsted Grotesk",sans-serif;fill:var(--mute)}
+.ln{stroke:currentColor;stroke-width:1.3;fill:none}
+.la{stroke:var(--acc);stroke-width:1.6;fill:none}
+.ta{fill:var(--acc)}
+.t.bt{fill:var(--bg)}
+footer{padding:32px 0 48px;font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="w">
+  <nav aria-label="Sections">
+    <a href="#results">Results</a><a href="#decision">Decision policy</a><a href="#architecture">Architecture</a><a href="#roadmap">Roadmap</a>
+    <a class="gh" href="https://github.com/rakeshgoswami85/Credit-Cards-Transactions-Fraud-Detection-">Code on GitHub →</a>
+  </nav>
+</div>
+
+<header class="w">
+  <h1>Fraud as a P&amp;L problem</h1>
+  <p class="lede">An open reference platform for a card issuer on the Mastercard network. Every authorization gets an approve, step-up or decline decision chosen on dollars, not on a score cutoff, and every outcome rolls up into fraud loss in basis points and net P&amp;L.</p>
+  <p class="by"><strong>Rakesh Goswami</strong> <span class="mute">· 18+ years building card authorization, fraud and credit decisioning platforms · MBA candidate, University of Illinois Urbana-Champaign</span></p>
+  <div class="cta">
+    <a class="btn p" href="https://github.com/rakeshgoswami85/Credit-Cards-Transactions-Fraud-Detection-/blob/main/docs/RESULTS.md">Read the Phase 1 results</a>
+    <a class="btn" href="https://github.com/rakeshgoswami85/Credit-Cards-Transactions-Fraud-Detection-">Run it yourself</a>
+  </div>
+</header>
+
+<section class="w" id="results">
+  <h2>Phase 1 results</h2>
+  <p>One command simulates 4 million Mastercard-style authorizations with four injected attack types, trains LightGBM on only the chargebacks that had arrived, and compares five decision policies on an untouched 30-day test window of 807,557 authorizations.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="v">1.8 <small>bps</small></div><div class="k">Fraud loss with the expected-value policy</div><div class="c">13.2 bps if everything is approved; 6.5 bps with a fixed 0.5 score cutoff</div></div>
+    <div class="kpi"><div class="v">30</div><div class="k">Genuine purchases declined</div><div class="c">vs 6,831 for a simple rule set; 1,024 more were asked to authenticate instead</div></div>
+    <div class="kpi"><div class="v">84%</div><div class="k">Fraud transactions declined or challenged</div><div class="c">52% with the fixed cutoff, 32% with rules alone</div></div>
+    <div class="kpi"><div class="v">+$68k</div><div class="k">Net P&amp;L vs approving everything</div><div class="c">Fixed cutoff +$41k; rules alone −$102k</div></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <figure>
+      <img src="results/policy_comparison.png" alt="Bar chart of change in net P&amp;L versus approving everything: rules only minus 102 thousand dollars, model with fixed cutoff plus 41 thousand, expected-value approve or decline plus 64 thousand, expected-value with step-up plus 68 thousand." loading="lazy">
+      <figcaption>A rule set tuned for catch rate can cost more in lost good spend than the fraud it stops.</figcaption>
+    </figure>
+    <figure>
+      <img src="results/profit_curve.png" alt="Line chart of net P&amp;L as the fixed score cutoff changes, peaking near a cutoff of 0.025, with the expected-value policy shown as a higher horizontal line." loading="lazy">
+      <figcaption>The expected-value policy beats every fixed cutoff, including the best one picked in hindsight, without being tuned on the test window.</figcaption>
+    </figure>
+  </div>
+  <div class="tw" style="margin-top:16px">
+    <table>
+      <thead><tr><th>Policy</th><th class="n">Fraud loss (bps)</th><th class="n">Fraud stopped or challenged</th><th class="n">Genuine declined</th><th class="n">Net P&amp;L vs approve-all</th></tr></thead>
+      <tbody>
+        <tr><td>Approve everything</td><td class="n">13.23</td><td class="n">0%</td><td class="n">0</td><td class="n">$0</td></tr>
+        <tr><td>Rules only</td><td class="n">7.83</td><td class="n">32%</td><td class="n">6,831</td><td class="n">−$102,179</td></tr>
+        <tr><td>Model, decline if score ≥ 0.5</td><td class="n">6.55</td><td class="n">52%</td><td class="n">5</td><td class="n">+$40,783</td></tr>
+        <tr><td>Model, expected value, approve / decline</td><td class="n">2.44</td><td class="n">71%</td><td class="n">134</td><td class="n">+$63,931</td></tr>
+        <tr class="hl"><td>Model, expected value, approve / step-up / decline</td><td class="n">1.82</td><td class="n">84%</td><td class="n">30</td><td class="n">+$68,201</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">All data is synthetic and every business parameter (interchange, loss given fraud, step-up catch and abandonment rates, false-decline cost) is an illustrative placeholder until sourced. Read the dollars as a comparison between policies on the same traffic, not a forecast. Synthetic fraud is easier to separate than real fraud (test ROC AUC 0.997, PR AUC 0.75), so the decision layer, not the AUC, is the point.</p>
+</section>
+
+<section class="w" id="decision">
+  <h2>Deciding on dollars, not scores</h2>
+  <p>A $4 coffee and a $4,000 laptop with the same fraud probability should not get the same answer. For amount <em>A</em> and calibrated fraud probability <em>p</em>, the policy takes the action with the highest expected value:</p>
+  <div class="f">approve  = (1−p)·A·interchange − p·A·loss_given_fraud
+step-up  = (1−p)·(1−abandon)·A·interchange − p·(1−catch)·A·loss_given_fraud − step-up cost
+decline  = −(1−p)·churn·customer lifetime margin</div>
+  <div class="two" style="margin-top:16px">
+    <div class="tw">
+      <table>
+        <thead><tr><th>Action</th><th>Mastercard DE 39</th><th>What happens next</th></tr></thead>
+        <tbody>
+          <tr><td>Approve</td><td><strong>00</strong></td><td>Purchase completes</td></tr>
+          <tr><td>Step-up, online</td><td><strong>65</strong></td><td>Soft decline; merchant retries with Mastercard Identity Check (EMV 3DS)</td></tr>
+          <tr><td>Step-up, in store</td><td><strong>05</strong> + alert</td><td>Decline plus a "Was this you?" app alert; retry once confirmed</td></tr>
+          <tr><td>Decline</td><td><strong>05</strong></td><td>Do not honor</td></tr>
+          <tr><td>Issuer timeout</td><td>Stand-In</td><td>Mastercard decides; the 0120 advice is scored afterwards</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure style="margin:0">
+      <img src="results/catch_by_attack.png" alt="Bar chart of the share of fraud transactions declined or stepped up by attack type: counterfeit card-present 94 percent, card testing 90 percent, account takeover 88 percent, one-off online fraud 18 percent." loading="lazy">
+      <figcaption>Strong on bursts; weak on a single online purchase at a common merchant, where velocity features have nothing to work with. That gap is where the next features go.</figcaption>
+    </figure>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>Label latency built in</h3><p>Fraud is only known when a chargeback arrives, weeks later, and some never does. Training uses only labels received by the cutoff, as in production.</p></div>
+    <div class="card"><h3>No look-ahead features</h3><p>Velocity, spend and first-seen features use only the card's earlier transactions, the same view an online feature store has at authorization time. Tested.</p></div>
+    <div class="card"><h3>Calibrated, then priced</h3><p>Because the policy multiplies probability by dollars, scores are calibrated on a recent window and checked bucket by bucket.</p></div>
+    <div class="card"><h3>Explains every decision</h3><p>Each decline or step-up carries its top three reason codes in plain English, e.g. "Tiny (&lt;$5) transactions, last hour = 2".</p></div>
+  </div>
+</section>
+
+<section class="w" id="architecture">
+  <h2>Target architecture</h2>
+  <p>Phase 1 proves the decision logic offline. The later phases put it on the real-time path below, inside a 50 ms p99 budget, with operator controls and a closed retraining loop.</p>
+  <figure>
+    <svg viewBox="0 0 1200 680" role="img" aria-label="Architecture: purchases arrive from the Mastercard network as 0100 requests to an auth gateway, with Mastercard Stand-In covering timeouts; the gateway calls a decision service that combines Drools rules, an ML score and online features under operator controls; decisions stream through Kafka to feature computation, case management and a data lake, which feed Airflow retraining, an MLflow registry that promotes models back to scoring, and a fraud P&amp;L layer.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ta"/></marker>
+      </defs>
+      <rect class="band" x="200" y="30" width="650" height="262" rx="6"/>
+      <text class="l" x="214" y="52">Real-time path · p99 under 50 ms</text>
+      <rect class="b" x="20" y="50" width="140" height="56" rx="4"/>
+      <text class="t" x="90" y="74" text-anchor="middle">Simulator</text>
+      <text class="s" x="90" y="92" text-anchor="middle">merchants + attacks</text>
+      <line class="ln" x1="90" y1="106" x2="90" y2="148" marker-end="url(#ar)"/>
+      <text class="l" x="98" y="132">purchase</text>
+      <rect class="b" x="20" y="150" width="140" height="56" rx="4" stroke-width="2.4"/>
+      <text class="t" x="90" y="174" text-anchor="middle">Mastercard</text>
+      <text class="s" x="90" y="192" text-anchor="middle">ISO 8583 network</text>
+      <line class="ln" x1="120" y1="206" x2="120" y2="248" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+      <text class="l" x="128" y="232">timeout</text>
+      <rect class="b" x="60" y="250" width="110" height="48" rx="4" stroke-dasharray="4 3"/>
+      <text class="t" x="115" y="270" text-anchor="middle">Stand-In</text>
+      <text class="s" x="115" y="287" text-anchor="middle">decides for issuer</text>
+      <line class="ln" x1="170" y1="266" x2="246" y2="209" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+      <text class="l" x="214" y="262">0120 advice</text>
+      <rect class="b" x="230" y="150" width="150" height="56" rx="4"/>
+      <text class="t" x="305" y="174" text-anchor="middle">Auth gateway</text>
+      <text class="s" x="305" y="192" text-anchor="middle">open-to-buy check</text>
+      <rect class="b" x="450" y="150" width="150" height="56" rx="4"/>
+      <text class="t" x="525" y="174" text-anchor="middle">Decision service</text>
+      <text class="s" x="525" y="192" text-anchor="middle">Drools rules + EV policy</text>
+      <rect class="ba" x="450" y="50" width="150" height="56" rx="4"/>
+      <text class="t" x="525" y="74" text-anchor="middle">Controls</text>
+      <text class="s" x="525" y="92" text-anchor="middle">kill switch · throttles</text>
+      <rect class="b" x="670" y="100" width="150" height="56" rx="4"/>
+      <text class="t" x="745" y="124" text-anchor="middle">Scoring service</text>
+      <text class="s" x="745" y="142" text-anchor="middle">LightGBM + SHAP</text>
+      <rect class="b" x="670" y="200" width="150" height="56" rx="4"/>
+      <text class="t" x="745" y="224" text-anchor="middle">Feature store</text>
+      <text class="s" x="745" y="242" text-anchor="middle">Redis · velocity</text>
+      <rect class="b" x="890" y="200" width="150" height="56" rx="4"/>
+      <text class="t" x="965" y="224" text-anchor="middle">Feature computer</text>
+      <text class="s" x="965" y="242" text-anchor="middle">stream consumer</text>
+      <line class="ln" x1="160" y1="166" x2="228" y2="166" marker-end="url(#ar)"/>
+      <text class="l" x="194" y="160" text-anchor="middle">0100</text>
+      <line class="ln" x1="230" y1="190" x2="162" y2="190" marker-end="url(#ar)"/>
+      <text class="l" x="196" y="204" text-anchor="middle">0110</text>
+      <line class="ln" x1="380" y1="168" x2="448" y2="168" marker-end="url(#ar)"/>
+      <text class="l" x="414" y="160" text-anchor="middle">score?</text>
+      <line class="ln" x1="450" y1="190" x2="382" y2="190" marker-end="url(#ar)"/>
+      <text class="l" x="414" y="206" text-anchor="middle">decision</text>
+      <line class="la" x1="525" y1="106" x2="525" y2="148" marker-end="url(#ara)"/>
+      <text class="l" x="533" y="132">overrides</text>
+      <line class="ln" x1="600" y1="164" x2="668" y2="132" marker-end="url(#ar)"/>
+      <text class="l" x="626" y="140">score</text>
+      <line class="ln" x1="600" y1="194" x2="668" y2="226" marker-end="url(#ar)"/>
+      <text class="l" x="614" y="228">features</text>
+      <line class="ln" x1="890" y1="228" x2="822" y2="228" marker-end="url(#ar)"/>
+      <text class="l" x="856" y="220" text-anchor="middle">update</text>
+      <rect class="bus" x="230" y="340" width="820" height="36" rx="4"/>
+      <text class="t bt" x="640" y="363" text-anchor="middle">Kafka / Redpanda · auth.decisions events</text>
+      <line class="ln" x1="305" y1="206" x2="305" y2="338" marker-end="url(#ar)"/>
+      <text class="l" x="313" y="300">publish (async)</text>
+      <line class="ln" x1="965" y1="340" x2="965" y2="258" marker-end="url(#ar)"/>
+      <text class="l" x="973" y="300">consume</text>
+      <text class="l" x="670" y="430">Offline learning loop</text>
+      <rect class="b" x="230" y="440" width="150" height="56" rx="4"/>
+      <text class="t" x="305" y="464" text-anchor="middle">Case management</text>
+      <text class="s" x="305" y="482" text-anchor="middle">ranked by expected loss</text>
+      <rect class="b" x="450" y="440" width="150" height="56" rx="4"/>
+      <text class="t" x="525" y="464" text-anchor="middle">Data lake</text>
+      <text class="s" x="525" y="482" text-anchor="middle">MinIO · Parquet</text>
+      <rect class="b" x="670" y="440" width="150" height="56" rx="4"/>
+      <text class="t" x="745" y="464" text-anchor="middle">Airflow DAGs</text>
+      <text class="s" x="745" y="482" text-anchor="middle">features · train · eval</text>
+      <rect class="b" x="890" y="440" width="150" height="56" rx="4"/>
+      <text class="t" x="965" y="464" text-anchor="middle">MLflow registry</text>
+      <text class="s" x="965" y="482" text-anchor="middle">champion / challenger</text>
+      <line class="ln" x1="305" y1="376" x2="305" y2="438" marker-end="url(#ar)"/>
+      <text class="l" x="313" y="414">alerts</text>
+      <line class="ln" x1="525" y1="376" x2="525" y2="438" marker-end="url(#ar)"/>
+      <text class="l" x="533" y="414">raw events</text>
+      <line class="ln" x1="380" y1="468" x2="448" y2="468" marker-end="url(#ar)"/>
+      <text class="l" x="414" y="460" text-anchor="middle">labels</text>
+      <line class="ln" x1="600" y1="468" x2="668" y2="468" marker-end="url(#ar)"/>
+      <line class="ln" x1="820" y1="468" x2="888" y2="468" marker-end="url(#ar)"/>
+      <text class="l" x="854" y="460" text-anchor="middle">register</text>
+      <polyline class="ln" points="1040,468 1090,468 1090,128 822,128" marker-end="url(#ar)"/>
+      <text class="l" x="1098" y="300">promote</text>
+      <text class="l" x="1098" y="314">model</text>
+      <polyline class="ln" points="40,206 40,570 500,570 500,498" marker-end="url(#ar)"/>
+      <text class="l" x="50" y="562">Mastercard chargebacks (delayed labels)</text>
+      <rect class="b" x="670" y="600" width="150" height="56" rx="4"/>
+      <text class="t" x="745" y="624" text-anchor="middle">Grafana</text>
+      <text class="s" x="745" y="642" text-anchor="middle">latency · mix · drift</text>
+      <line class="ln" x1="600" y1="628" x2="668" y2="628" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+      <text class="l" x="592" y="632" text-anchor="end">metrics from all services</text>
+      <rect class="ba" x="890" y="600" width="150" height="56" rx="4"/>
+      <text class="t" x="965" y="624" text-anchor="middle">Fraud P&amp;L</text>
+      <text class="s" x="965" y="642" text-anchor="middle">loss bps · ROI · reserves</text>
+      <polyline class="la" points="560,496 560,540 965,540 965,598" marker-end="url(#ara)"/>
+      <text class="l" x="760" y="532" text-anchor="middle">losses, recoveries, declines</text>
+    </svg>
+    <figcaption>Mastercard 0100 in, 0110 out, Stand-In advices reconciled. One decision path, two loops: labels flow back into retraining, and every outcome rolls up into the fraud P&amp;L. Red marks the two parts most fraud architectures leave out: operator controls and financial reporting. Full write-up: <a href="https://github.com/rakeshgoswami85/Credit-Cards-Transactions-Fraud-Detection-/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</figcaption>
+  </figure>
+</section>
+
+<section class="w" id="roadmap">
+  <h2>Roadmap</h2>
+  <ol class="steps">
+    <li class="done"><strong>Phase 1</strong><span>Synthetic Mastercard simulator with attacks, point-in-time features, LightGBM with label latency, expected-value policy, fraud P&amp;L</span><em>Done</em></li>
+    <li><strong>Phase 2</strong><span>Real-time path: auth gateway, Drools rules, scoring service, the same policy under a 50 ms budget</span><em>Next</em></li>
+    <li><strong>Phase 3</strong><span>Kill switch, velocity throttles, live attack scenarios</span><em>Planned</em></li>
+    <li><strong>Phase 4</strong><span>Case queue, chargeback labels, Airflow retraining, champion / challenger, label-latency correction</span><em>Planned</em></li>
+    <li><strong>Phase 5</strong><span>Fraud P&amp;L dashboard, sourced business assumptions, reserves, model NPV</span><em>Planned</em></li>
+  </ol>
+  <h3 style="margin:32px 0 12px;font-size:20px">Run it</h3>
+  <div class="code"><pre>git clone https://github.com/rakeshgoswami85/Credit-Cards-Transactions-Fraud-Detection-
+cd Credit-Cards-Transactions-Fraud-Detection-
+make install   # Python 3.10+
+make test
+make phase1    # about a minute; writes docs/RESULTS.md and the charts</pre></div>
+</section>
+
+<footer class="w">Rakesh Goswami · Card authorization, fraud and credit decisioning engineering · Built only on public and synthetic data; no employer data, rules, thresholds or designs are used.</footer>
+</body>
+</html>

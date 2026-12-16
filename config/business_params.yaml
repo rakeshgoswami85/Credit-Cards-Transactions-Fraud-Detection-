@@ -1,0 +1,25 @@
+# Business parameters for the expected-value decision policy and the fraud P&L.
+#
+# EVERY VALUE BELOW IS AN ILLUSTRATIVE PLACEHOLDER chosen to make the simulation run.
+# None of them comes from an employer, and none is a sourced industry figure yet.
+# Replace each one with a value from a cited public source (see finance/README.md),
+# then re-run `make phase1`. The sensitivity table in the results shows how much each
+# one moves the answer, which tells you which to source first.
+
+economics:
+  interchange_rate: 0.020        # issuer revenue per approved dollar. SOURCE: TBD (public network interchange schedules)
+  loss_given_fraud: 0.90         # share of fraud dollars the issuer finally absorbs after chargebacks/recoveries. SOURCE: TBD
+  false_decline_churn_prob: 0.01 # chance a falsely declined good customer reduces or stops using the card. SOURCE: TBD
+  customer_lifetime_margin: 150.0  # issuer margin lost when that happens, USD. SOURCE: TBD
+  stepup_cost: 0.10              # cost per step-up (OTP / push / servicing), USD. SOURCE: TBD
+
+stepup:
+  # Card-not-present step-up = DE 39 "65" soft decline, merchant retries with Mastercard Identity Check (EMV 3DS)
+  cnp_catch_rate: 0.85           # share of fraud stopped by the challenge. SOURCE: TBD
+  cnp_abandonment_rate: 0.08     # share of genuine customers who drop off at the challenge. SOURCE: TBD
+  # Card-present step-up = DE 39 "05" + "Was this you?" app alert, retry allowed once confirmed
+  cp_catch_rate: 0.80            # SOURCE: TBD
+  cp_abandonment_rate: 0.25      # SOURCE: TBD
+
+baseline:
+  fixed_cutoff: 0.50             # score cutoff for the "fixed threshold" comparison policy

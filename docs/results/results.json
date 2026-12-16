@@ -1,0 +1,848 @@
+{
+  "generated_in_seconds": 52.8,
+  "data": {
+    "transactions": 4044791,
+    "cards": 25000,
+    "days": 150,
+    "fraud_txns": 1173,
+    "fraud_rate_txn": 0.00029000262312688097,
+    "fraud_bps_of_sales": 12.44900993588591,
+    "scenarios": {
+      "card_testing": 649,
+      "account_takeover": 253,
+      "counterfeit_cp": 187,
+      "one_off_cnp": 84
+    },
+    "split_days": {
+      "history_only": [
+        0,
+        30
+      ],
+      "train": [
+        30,
+        75
+      ],
+      "early_stop_and_calibration": [
+        75,
+        90
+      ],
+      "test": [
+        120,
+        150
+      ]
+    },
+    "label_cutoff": "2025-05-01",
+    "training_fraud_labels_known_at_cutoff": 0.8528784648187633,
+    "test_transactions": 807557,
+    "test_fraud_txns": 260
+  },
+  "params": {
+    "interchange_rate": 0.02,
+    "loss_given_fraud": 0.9,
+    "false_decline_churn_prob": 0.01,
+    "customer_lifetime_margin": 150.0,
+    "stepup_cost": 0.1,
+    "cnp_catch_rate": 0.85,
+    "cnp_abandonment_rate": 0.08,
+    "cp_catch_rate": 0.8,
+    "cp_abandonment_rate": 0.25,
+    "fixed_cutoff": 0.5
+  },
+  "models": {
+    "issuer_features": {
+      "best_iteration": 191,
+      "roc_auc": 0.9937930240333818,
+      "pr_auc": 0.704995514099274,
+      "brier": 0.00014750935268096547,
+      "at_0.1pct_alerts": {
+        "alert_rate": 0.001,
+        "alerts": 808,
+        "fraud_txn_recall": 0.7961538461538461,
+        "fraud_dollar_recall": 0.8418571586413227,
+        "precision": 0.2561881188118812,
+        "false_positives_per_fraud": 2.9033816425120773
+      },
+      "at_0.5pct_alerts": {
+        "alert_rate": 0.005,
+        "alerts": 4038,
+        "fraud_txn_recall": 0.8807692307692307,
+        "fraud_dollar_recall": 0.9170524981977345,
+        "precision": 0.05671124318969787,
+        "false_positives_per_fraud": 16.633187772925766
+      }
+    },
+    "with_network_score": {
+      "best_iteration": 179,
+      "roc_auc": 0.9971990291248259,
+      "pr_auc": 0.7501454547178433,
+      "brier": 0.00014335671523717523,
+      "at_0.1pct_alerts": {
+        "alert_rate": 0.001,
+        "alerts": 808,
+        "fraud_txn_recall": 0.8192307692307692,
+        "fraud_dollar_recall": 0.8454540123790253,
+        "precision": 0.2636138613861386,
+        "false_positives_per_fraud": 2.7934272300469485
+      },
+      "at_0.5pct_alerts": {
+        "alert_rate": 0.005,
+        "alerts": 4038,
+        "fraud_txn_recall": 0.9153846153846154,
+        "fraud_dollar_recall": 0.9370614018739114,
+        "precision": 0.05894006934125805,
+        "false_positives_per_fraud": 15.966386554621849
+      }
+    }
+  },
+  "calibration": [
+    {
+      "bucket": "0-0.001",
+      "n": 803853,
+      "mean_predicted": 1.7845662091167048e-05,
+      "actual_rate": 2.7368187964714942e-05
+    },
+    {
+      "bucket": "0.001-0.005",
+      "n": 2713,
+      "mean_predicted": 0.002052314585242133,
+      "actual_rate": 0.007003317360855142
+    },
+    {
+      "bucket": "0.005-0.01",
+      "n": 341,
+      "mean_predicted": 0.0070468250466039686,
+      "actual_rate": 0.020527859237536656
+    },
+    {
+      "bucket": "0.01-0.05",
+      "n": 370,
+      "mean_predicted": 0.020896305148814968,
+      "actual_rate": 0.07567567567567568
+    },
+    {
+      "bucket": "0.05-0.1",
+      "n": 64,
+      "mean_predicted": 0.07188058126638,
+      "actual_rate": 0.203125
+    },
+    {
+      "bucket": "0.1-0.25",
+      "n": 46,
+      "mean_predicted": 0.1516137204173213,
+      "actual_rate": 0.34782608695652173
+    },
+    {
+      "bucket": "0.25-0.5",
+      "n": 31,
+      "mean_predicted": 0.3499245224261542,
+      "actual_rate": 0.6774193548387096
+    },
+    {
+      "bucket": "0.5-0.75",
+      "n": 33,
+      "mean_predicted": 0.6395968829769813,
+      "actual_rate": 0.9090909090909091
+    },
+    {
+      "bucket": "0.75-1",
+      "n": 106,
+      "mean_predicted": 0.8971791652823559,
+      "actual_rate": 0.9811320754716981
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "new_merchant",
+      "label": "First time at this merchant",
+      "gain_share": 0.1497634593728911
+    },
+    {
+      "feature": "secs_since_last",
+      "label": "Seconds since card's last transaction",
+      "gain_share": 0.10180753855954845
+    },
+    {
+      "feature": "amount",
+      "label": "Transaction amount",
+      "gain_share": 0.10074723353163903
+    },
+    {
+      "feature": "n_small_1h",
+      "label": "Tiny (<$5) transactions, last hour",
+      "gain_share": 0.09538656626885758
+    },
+    {
+      "feature": "device_new",
+      "label": "New device (card-not-present)",
+      "gain_share": 0.09280702455726746
+    },
+    {
+      "feature": "amt_vs_card_avg",
+      "label": "Amount vs card's average",
+      "gain_share": 0.0653999871318566
+    },
+    {
+      "feature": "network_score",
+      "label": "Network fraud score (synthetic)",
+      "gain_share": 0.0647366602205908
+    },
+    {
+      "feature": "amt_sum_1h",
+      "label": "Card spend, last hour",
+      "gain_share": 0.0625107949800393
+    },
+    {
+      "feature": "n_txn_10m",
+      "label": "Card transactions, last 10 min",
+      "gain_share": 0.0491422507834136
+    },
+    {
+      "feature": "hour",
+      "label": "Hour of day",
+      "gain_share": 0.0446206430865646
+    },
+    {
+      "feature": "pos_entry",
+      "label": "POS entry mode",
+      "gain_share": 0.035289382616322584
+    },
+    {
+      "feature": "card_present",
+      "label": "Card present",
+      "gain_share": 0.0313263298543512
+    },
+    {
+      "feature": "cross_border",
+      "label": "Cross-border",
+      "gain_share": 0.02497113364613937
+    },
+    {
+      "feature": "amt_sum_24h",
+      "label": "Card spend, last 24 h",
+      "gain_share": 0.023180699834712857
+    },
+    {
+      "feature": "mcc",
+      "label": "Merchant category",
+      "gain_share": 0.019566834650638777
+    },
+    {
+      "feature": "log_amount",
+      "label": "Transaction amount (log)",
+      "gain_share": 0.01771705264543745
+    },
+    {
+      "feature": "n_txn_24h",
+      "label": "Card transactions, last 24 h",
+      "gain_share": 0.012595339656320613
+    },
+    {
+      "feature": "n_txn_1h",
+      "label": "Card transactions, last hour",
+      "gain_share": 0.006959943916151335
+    },
+    {
+      "feature": "new_mcc",
+      "label": "First time in this merchant category",
+      "gain_share": 0.0014711246872572907
+    }
+  ],
+  "policies": {
+    "approve_all": {
+      "transactions": 807557,
+      "approve_rate": 1.0,
+      "step_up_rate": 0.0,
+      "decline_rate": 0.0,
+      "fraud_txns_stopped_share": 0.0,
+      "fraud_dollars_total": 89872.98999999999,
+      "fraud_dollars_passed": 89872.99,
+      "fraud_loss_bps": 13.228044829815213,
+      "false_declines": 0,
+      "good_customers_challenged": 0,
+      "good_spend_lost": 0.0,
+      "interchange_revenue": 1357027.5389999999,
+      "net_fraud_loss": 80885.691,
+      "step_up_cost": 0.0,
+      "false_decline_cost": 0.0,
+      "net_pnl": 1276141.8479999998
+    },
+    "rules_only": {
+      "transactions": 807557,
+      "approve_rate": 0.991437136945132,
+      "step_up_rate": 0.0,
+      "decline_rate": 0.008562863054867954,
+      "fraud_txns_stopped_share": 0.3230769230769231,
+      "fraud_dollars_total": 89872.98999999999,
+      "fraud_dollars_passed": 48086.92,
+      "fraud_loss_bps": 7.828880661296749,
+      "false_declines": 6831,
+      "good_customers_challenged": 0,
+      "good_spend_lost": 6476992.279999999,
+      "interchange_revenue": 1227487.6934,
+      "net_fraud_loss": 43278.228,
+      "step_up_cost": 0.0,
+      "false_decline_cost": 10246.5,
+      "net_pnl": 1173962.9654
+    },
+    "fixed_cutoff": {
+      "transactions": 807557,
+      "approve_rate": 0.9998278759270244,
+      "step_up_rate": 0.0,
+      "decline_rate": 0.00017212407297565374,
+      "fraud_txns_stopped_share": 0.5153846153846153,
+      "fraud_dollars_total": 89872.98999999999,
+      "fraud_dollars_passed": 44460.7,
+      "fraud_loss_bps": 6.548757203031414,
+      "false_declines": 5,
+      "good_customers_challenged": 0,
+      "good_spend_lost": 4024.56,
+      "interchange_revenue": 1356947.0477999998,
+      "net_fraud_loss": 40014.63,
+      "step_up_cost": 0.0,
+      "false_decline_cost": 7.5,
+      "net_pnl": 1316924.9178
+    },
+    "ev_approve_decline": {
+      "transactions": 807557,
+      "approve_rate": 0.9996062197467176,
+      "step_up_rate": 0.0,
+      "decline_rate": 0.0003937802532824308,
+      "fraud_txns_stopped_share": 0.7076923076923077,
+      "fraud_dollars_total": 89872.98999999999,
+      "fraud_dollars_passed": 16510.78,
+      "fraud_loss_bps": 2.4361815053074305,
+      "false_declines": 134,
+      "good_customers_challenged": 0,
+      "good_spend_lost": 94694.46,
+      "interchange_revenue": 1355133.6498000002,
+      "net_fraud_loss": 14859.702,
+      "step_up_cost": 0.0,
+      "false_decline_cost": 201.0,
+      "net_pnl": 1340072.9478000002
+    },
+    "ev_with_step_up": {
+      "transactions": 807557,
+      "approve_rate": 0.9984248789868703,
+      "step_up_rate": 0.0013584180435560586,
+      "decline_rate": 0.00021670296957366478,
+      "fraud_txns_stopped_share": 0.8384615384615385,
+      "fraud_dollars_total": 89872.98999999999,
+      "fraud_dollars_passed": 12307.159500000002,
+      "fraud_loss_bps": 1.8154567089090752,
+      "false_declines": 30,
+      "good_customers_challenged": 1024,
+      "good_spend_lost": 72701.04939999999,
+      "interchange_revenue": 1355573.518012,
+      "net_fraud_loss": 11076.443550000002,
+      "step_up_cost": 109.7,
+      "false_decline_cost": 45.0,
+      "net_pnl": 1344342.374462
+    }
+  },
+  "profit_curve": [
+    {
+      "cutoff": 0.005,
+      "net_pnl": 1337643.6636
+    },
+    {
+      "cutoff": 0.01,
+      "net_pnl": 1339661.7951999998
+    },
+    {
+      "cutoff": 0.015,
+      "net_pnl": 1340273.935
+    },
+    {
+      "cutoff": 0.02,
+      "net_pnl": 1340261.632
+    },
+    {
+      "cutoff": 0.025,
+      "net_pnl": 1340678.2534
+    },
+    {
+      "cutoff": 0.03,
+      "net_pnl": 1340143.7554000001
+    },
+    {
+      "cutoff": 0.035,
+      "net_pnl": 1340282.5208
+    },
+    {
+      "cutoff": 0.04,
+      "net_pnl": 1338237.6994
+    },
+    {
+      "cutoff": 0.045,
+      "net_pnl": 1338407.6392
+    },
+    {
+      "cutoff": 0.05,
+      "net_pnl": 1336477.2294
+    },
+    {
+      "cutoff": 0.055,
+      "net_pnl": 1336284.063
+    },
+    {
+      "cutoff": 0.06,
+      "net_pnl": 1336226.8074
+    },
+    {
+      "cutoff": 0.065,
+      "net_pnl": 1336270.4612
+    },
+    {
+      "cutoff": 0.07,
+      "net_pnl": 1336288.3812000002
+    },
+    {
+      "cutoff": 0.075,
+      "net_pnl": 1336101.372
+    },
+    {
+      "cutoff": 0.08,
+      "net_pnl": 1336219.3512000002
+    },
+    {
+      "cutoff": 0.085,
+      "net_pnl": 1336329.7166000002
+    },
+    {
+      "cutoff": 0.09,
+      "net_pnl": 1335384.4846000003
+    },
+    {
+      "cutoff": 0.095,
+      "net_pnl": 1334845.7322
+    },
+    {
+      "cutoff": 0.1,
+      "net_pnl": 1333050.8308
+    },
+    {
+      "cutoff": 0.12,
+      "net_pnl": 1330997.423
+    },
+    {
+      "cutoff": 0.1402,
+      "net_pnl": 1330739.3422
+    },
+    {
+      "cutoff": 0.1605,
+      "net_pnl": 1330398.089
+    },
+    {
+      "cutoff": 0.1807,
+      "net_pnl": 1329462.8676
+    },
+    {
+      "cutoff": 0.201,
+      "net_pnl": 1329427.1982
+    },
+    {
+      "cutoff": 0.2212,
+      "net_pnl": 1329250.6332
+    },
+    {
+      "cutoff": 0.2415,
+      "net_pnl": 1328953.2192000002
+    },
+    {
+      "cutoff": 0.2617,
+      "net_pnl": 1328125.7652
+    },
+    {
+      "cutoff": 0.282,
+      "net_pnl": 1327983.2682
+    },
+    {
+      "cutoff": 0.3022,
+      "net_pnl": 1327216.9557999999
+    },
+    {
+      "cutoff": 0.3224,
+      "net_pnl": 1326562.7074000002
+    },
+    {
+      "cutoff": 0.3427,
+      "net_pnl": 1325460.8824
+    },
+    {
+      "cutoff": 0.3629,
+      "net_pnl": 1323015.0010000002
+    },
+    {
+      "cutoff": 0.3832,
+      "net_pnl": 1322950.3195999998
+    },
+    {
+      "cutoff": 0.4034,
+      "net_pnl": 1321346.3036
+    },
+    {
+      "cutoff": 0.4237,
+      "net_pnl": 1320009.0026
+    },
+    {
+      "cutoff": 0.4439,
+      "net_pnl": 1320009.0026
+    },
+    {
+      "cutoff": 0.4641,
+      "net_pnl": 1318099.5716
+    },
+    {
+      "cutoff": 0.4844,
+      "net_pnl": 1317907.6195999999
+    },
+    {
+      "cutoff": 0.5046,
+      "net_pnl": 1316788.1087999998
+    },
+    {
+      "cutoff": 0.5249,
+      "net_pnl": 1316673.7907999998
+    },
+    {
+      "cutoff": 0.5451,
+      "net_pnl": 1314837.662
+    },
+    {
+      "cutoff": 0.5654,
+      "net_pnl": 1313720.969
+    },
+    {
+      "cutoff": 0.5856,
+      "net_pnl": 1313192.1888000001
+    },
+    {
+      "cutoff": 0.6059,
+      "net_pnl": 1312069.3578
+    },
+    {
+      "cutoff": 0.6261,
+      "net_pnl": 1312069.3578
+    },
+    {
+      "cutoff": 0.6463,
+      "net_pnl": 1311434.2278
+    },
+    {
+      "cutoff": 0.6666,
+      "net_pnl": 1311261.0976000002
+    },
+    {
+      "cutoff": 0.6868,
+      "net_pnl": 1311259.3966
+    },
+    {
+      "cutoff": 0.7071,
+      "net_pnl": 1310748.0796000003
+    },
+    {
+      "cutoff": 0.7273,
+      "net_pnl": 1306119.5956000001
+    },
+    {
+      "cutoff": 0.7476,
+      "net_pnl": 1305139.7746000001
+    },
+    {
+      "cutoff": 0.7678,
+      "net_pnl": 1303455.3166000003
+    },
+    {
+      "cutoff": 0.788,
+      "net_pnl": 1303450.3306000002
+    },
+    {
+      "cutoff": 0.8083,
+      "net_pnl": 1299477.3706000003
+    },
+    {
+      "cutoff": 0.8285,
+      "net_pnl": 1298326.4056000002
+    },
+    {
+      "cutoff": 0.8488,
+      "net_pnl": 1297594.9433999998
+    },
+    {
+      "cutoff": 0.869,
+      "net_pnl": 1295929.68
+    },
+    {
+      "cutoff": 0.8893,
+      "net_pnl": 1294883.619
+    },
+    {
+      "cutoff": 0.9095,
+      "net_pnl": 1292054.9819999998
+    },
+    {
+      "cutoff": 0.9298,
+      "net_pnl": 1289704.4519999998
+    },
+    {
+      "cutoff": 0.95,
+      "net_pnl": 1284002.5739999998
+    }
+  ],
+  "best_fixed_cutoff_in_hindsight": {
+    "cutoff": 0.025,
+    "net_pnl": 1340678.2534
+  },
+  "sensitivity": [
+    {
+      "parameter": "interchange_rate",
+      "base": 0.02,
+      "low_value": 0.01,
+      "low_ev_uplift_vs_fixed": 30976.71930700005,
+      "high_value": 0.03,
+      "high_ev_uplift_vs_fixed": 26684.935947999824
+    },
+    {
+      "parameter": "loss_given_fraud",
+      "base": 0.9,
+      "low_value": 0.45,
+      "low_ev_uplift_vs_fixed": 12288.308871000074,
+      "high_value": 1.0,
+      "high_ev_uplift_vs_fixed": 33136.86789400014
+    },
+    {
+      "parameter": "false_decline_churn_prob",
+      "base": 0.01,
+      "low_value": 0.005,
+      "low_ev_uplift_vs_fixed": 27435.84988799994,
+      "high_value": 0.015,
+      "high_ev_uplift_vs_fixed": 27332.329162000213
+    },
+    {
+      "parameter": "customer_lifetime_margin",
+      "base": 150.0,
+      "low_value": 75.0,
+      "low_ev_uplift_vs_fixed": 27435.84988799994,
+      "high_value": 225.0,
+      "high_ev_uplift_vs_fixed": 27332.329162000213
+    },
+    {
+      "parameter": "stepup_cost",
+      "base": 0.1,
+      "low_value": 0.05,
+      "low_ev_uplift_vs_fixed": 28247.78777799988,
+      "high_value": 0.15000000000000002,
+      "high_ev_uplift_vs_fixed": 27302.639029999962
+    },
+    {
+      "parameter": "cnp_catch_rate",
+      "base": 0.85,
+      "low_value": 0.425,
+      "low_ev_uplift_vs_fixed": 24047.699254000094,
+      "high_value": 1.0,
+      "high_ev_uplift_vs_fixed": 32442.342876000097
+    },
+    {
+      "parameter": "cnp_abandonment_rate",
+      "base": 0.08,
+      "low_value": 0.04,
+      "low_ev_uplift_vs_fixed": 30073.441613999894,
+      "high_value": 0.12,
+      "high_ev_uplift_vs_fixed": 27162.07376000029
+    }
+  ],
+  "by_scenario": [
+    {
+      "scenario": "account_takeover",
+      "fraud_txns": 68,
+      "stopped_or_challenged": 0.8823529411764706,
+      "fraud_dollars": 19160.46
+    },
+    {
+      "scenario": "card_testing",
+      "fraud_txns": 134,
+      "stopped_or_challenged": 0.8955223880597015,
+      "fraud_dollars": 31681.999999999996
+    },
+    {
+      "scenario": "counterfeit_cp",
+      "fraud_txns": 36,
+      "stopped_or_challenged": 0.9444444444444444,
+      "fraud_dollars": 36679.600000000006
+    },
+    {
+      "scenario": "one_off_cnp",
+      "fraud_txns": 22,
+      "stopped_or_challenged": 0.18181818181818182,
+      "fraud_dollars": 2350.93
+    }
+  ],
+  "sample_decisions": [
+    {
+      "ts": "2025-05-29 02:22:27",
+      "mcc": "4511",
+      "amount": 213.28,
+      "pos_entry": "ecommerce",
+      "score": 0.4804,
+      "action": "decline",
+      "de39": "05",
+      "actually_fraud": true,
+      "scenario": "account_takeover",
+      "reasons": [
+        "Hour of day = 2",
+        "Card spend, last hour = 328.29",
+        "Seconds since card's last transaction = 1633.0"
+      ]
+    },
+    {
+      "ts": "2025-05-07 14:53:00",
+      "mcc": "5999",
+      "amount": 375.04,
+      "pos_entry": "ecommerce",
+      "score": 0.0961,
+      "action": "step_up",
+      "de39": "65",
+      "actually_fraud": true,
+      "scenario": "card_testing",
+      "reasons": [
+        "First time at this merchant = 1",
+        "Tiny (<$5) transactions, last hour = 1.0",
+        "New device (card-not-present) = 1"
+      ]
+    },
+    {
+      "ts": "2025-05-07 15:47:37",
+      "mcc": "5999",
+      "amount": 937.16,
+      "pos_entry": "ecommerce",
+      "score": 0.9399,
+      "action": "decline",
+      "de39": "05",
+      "actually_fraud": true,
+      "scenario": "card_testing",
+      "reasons": [
+        "Transaction amount = 937.16",
+        "Network fraud score (synthetic) = 379",
+        "First time at this merchant = 1"
+      ]
+    },
+    {
+      "ts": "2025-05-13 17:43:31",
+      "mcc": "5311",
+      "amount": 354.59,
+      "pos_entry": "magstripe",
+      "score": 0.6983,
+      "action": "decline",
+      "de39": "05",
+      "actually_fraud": true,
+      "scenario": "counterfeit_cp",
+      "reasons": [
+        "Card spend, last hour = 3260.24",
+        "First time at this merchant = 1",
+        "Transaction amount = 354.59"
+      ]
+    },
+    {
+      "ts": "2025-05-25 08:49:03",
+      "mcc": "5816",
+      "amount": 4.42,
+      "pos_entry": "ecommerce",
+      "score": 0.848,
+      "action": "decline",
+      "de39": "05",
+      "actually_fraud": true,
+      "scenario": "card_testing",
+      "reasons": [
+        "First time at this merchant = 1",
+        "Transaction amount = 4.42",
+        "Tiny (<$5) transactions, last hour = 2.0"
+      ]
+    },
+    {
+      "ts": "2025-05-14 07:44:51",
+      "mcc": "5999",
+      "amount": 906.36,
+      "pos_entry": "ecommerce",
+      "score": 0.0951,
+      "action": "step_up",
+      "de39": "65",
+      "actually_fraud": true,
+      "scenario": "card_testing",
+      "reasons": [
+        "New device (card-not-present) = 1",
+        "Amount vs card's average = 8.01",
+        "Network fraud score (synthetic) = 409"
+      ]
+    },
+    {
+      "ts": "2025-05-10 08:43:31",
+      "mcc": "5311",
+      "amount": 159.73,
+      "pos_entry": "ecommerce",
+      "score": 0.0034,
+      "action": "step_up",
+      "de39": "65",
+      "actually_fraud": false,
+      "scenario": "genuine",
+      "reasons": [
+        "Network fraud score (synthetic) = 345",
+        "New device (card-not-present) = 1",
+        "POS entry mode = ecommerce"
+      ]
+    },
+    {
+      "ts": "2025-05-07 18:43:02",
+      "mcc": "5944",
+      "amount": 514.51,
+      "pos_entry": "ecommerce",
+      "score": 0.0024,
+      "action": "step_up",
+      "de39": "65",
+      "actually_fraud": false,
+      "scenario": "genuine",
+      "reasons": [
+        "Cross-border = 1",
+        "Transaction amount = 514.51",
+        "First time at this merchant = 1"
+      ]
+    },
+    {
+      "ts": "2025-05-20 00:41:34",
+      "mcc": "5816",
+      "amount": 1.99,
+      "pos_entry": "ecommerce",
+      "score": 0.0992,
+      "action": "step_up",
+      "de39": "65",
+      "actually_fraud": false,
+      "scenario": "genuine",
+      "reasons": [
+        "Network fraud score (synthetic) = 461",
+        "Transaction amount = 1.99",
+        "First time at this merchant = 1"
+      ]
+    },
+    {
+      "ts": "2025-05-09 12:03:17",
+      "mcc": "4511",
+      "amount": 932.06,
+      "pos_entry": "ecommerce",
+      "score": 0.004,
+      "action": "step_up",
+      "de39": "65",
+      "actually_fraud": false,
+      "scenario": "genuine",
+      "reasons": [
+        "Network fraud score (synthetic) = 374",
+        "Transaction amount = 932.06",
+        "Amount vs card's average = 18.58"
+      ]
+    }
+  ],
+  "decision_mix_ev": {
+    "00": 806285,
+    "65": 1037,
+    "05": 175,
+    "05+alert": 60
+  }
+}
