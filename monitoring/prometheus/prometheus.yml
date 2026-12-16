@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: auth-gateway
+    metrics_path: /actuator/prometheus
+    static_configs: [{ targets: ["auth-gateway:8080"] }]
+  - job_name: decision-service
+    static_configs: [{ targets: ["decision-service:8002"] }]
+  - job_name: scoring-service
+    static_configs: [{ targets: ["scoring-service:8001"] }]

@@ -1,0 +1,15 @@
+data/*
+!data/README.md
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+mlruns/
+mlflow.db
+target/
+.idea/
+.DS_Store
+.env
+*.egg-info/
+.pytest_cache/
+build/

@@ -1,0 +1,65 @@
+# Local stack for the Card Fraud Decision Platform.
+# Phase 1 brings up the infrastructure; application services are added as each phase lands.
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda start
+      - --overprovisioned
+      - --smp 1
+      - --memory 1G
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:9092
+    ports: ["9092:9092"]
+
+  redis:
+    image: redis:7.4-alpine
+    ports: ["6379:6379"]
+
+  minio:
+    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio12345
+    ports: ["9000:9000", "9001:9001"]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.17.0
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow.db
+    ports: ["5000:5000"]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    ports: ["3000:3000"]
+
+  # --- Application services (uncomment as each phase is built) ---
+  # scoring-service:
+  #   build: ./services/scoring-service
+  #   ports: ["8001:8001"]
+  #   depends_on: [mlflow]
+  # feature-service:
+  #   build: ./services/feature-service
+  #   depends_on: [redpanda, redis]
+  # decision-service:
+  #   build: ./services/decision-service
+  #   ports: ["8002:8002"]
+  #   depends_on: [redis, scoring-service]
+  # auth-gateway:
+  #   build: ./services/auth-gateway
+  #   ports: ["8080:8080"]
+  #   depends_on: [decision-service, redpanda]
+  # controls-service:
+  #   build: ./services/controls-service
+  #   ports: ["8003:8003"]

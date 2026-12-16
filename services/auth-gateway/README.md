@@ -1,0 +1,2 @@
+# Auth gateway
+Java / Spring Boot. Issuer-side endpoint for the Mastercard network: receives `0100` authorization requests (simplified ISO 8583 as JSON), checks open-to-buy, calls the decision service, and returns a `0110` with the DE 39 response code (`00`, `05`, `51`, or `65` soft decline). Consumes `0120` Stand-In advices for reconciliation. Publishes every decision to Kafka topic `auth.decisions`. Phase 2.
